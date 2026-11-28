@@ -329,6 +329,14 @@
   .msg-row.creator { --bub-mine: #f59e0b; --bub-other: #f59e0b; }
   .msg-row.creator .bubble { color: #1a1200; font-weight: 500; }
   .msg-row.creator .sender { color: #fbbf24; }
+  .msg-row.creator .bubble {
+    box-shadow: 0 0 0 1.5px #fbbf24, 0 0 12px rgba(251,191,36,.6), 0 0 26px rgba(245,158,11,.4);
+    animation: goldGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes goldGlow {
+    0%, 100% { box-shadow: 0 0 0 1.5px #fbbf24, 0 0 10px rgba(251,191,36,.5), 0 0 22px rgba(245,158,11,.3); }
+    50% { box-shadow: 0 0 0 2px #fde68a, 0 0 20px rgba(251,191,36,.95), 0 0 40px rgba(245,158,11,.6); }
+  }
   .bubble.share { padding: 10px; display: flex; gap: 12px; align-items: center; min-width: 240px; cursor: pointer; }
   .sc-thumb { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 16px; background-size: cover; background-position: center; }
   .sc-txt { min-width: 0; }
@@ -1115,6 +1123,7 @@
     }
     const rt = replyTo;
     $("chatText").value = "";
+    try { localStorage.removeItem("rufers-draft"); } catch (e) {}
     replyTo = null;
     hideReplyBar();
     try {
@@ -1553,6 +1562,10 @@
     list.addEventListener("pointercancel", end);
   })();
 
+  $("chatText").addEventListener("input", () => {
+    try { localStorage.setItem("rufers-draft", $("chatText").value); } catch (e) {}
+  });
+
   $("chatText").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
   });
@@ -1760,6 +1773,14 @@
     }
     subscribe();
   }
+
+  try { $("chatText").value = localStorage.getItem("rufers-draft") || ""; } catch (e) {}
+
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 20000) location.reload();
+  });
 
   initDb();
   getMyId().then(id => { myId = id; renderAll(); renderFeedback(); renderChat(); touchDevice(id); });
