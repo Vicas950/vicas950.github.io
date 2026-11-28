@@ -1499,6 +1499,7 @@
   $("pName").value = (() => { try { return localStorage.getItem("rufers-name") || ""; } catch (e) { return ""; } })();
   $("pName").addEventListener("change", () => {
     try { localStorage.setItem("rufers-name", $("pName").value.trim()); } catch (e) {}
+    touchDevice(myId);
   });
   document.querySelectorAll("[data-fbtype]").forEach(b => b.addEventListener("click", () => {
     fbType = b.dataset.fbtype;
@@ -1626,6 +1627,7 @@
     if (!sbClient || !id) return;
     try {
       const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+      if (!standalone) return;
       const ua = navigator.userAgent || "";
       const platform = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iPhone" : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "Mac" : "Другое";
       sbClient.rpc("touch_device", {

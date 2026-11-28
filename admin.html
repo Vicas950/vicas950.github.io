@@ -434,13 +434,29 @@
   }
 
   function renderDevices() {
-    const list = devices.slice().sort((x, y) => (y.lastSeen || 0) - (x.lastSeen || 0));
-    $("v-dev").innerHTML = list.length ? list.map(d =>
-      '<div class="card item"><div class="grow"><b>' + esc(d.name || "Аноним") + "</b>" +
+    // одинаковые имена — одна карточка; без имени — отдельно по каждой записи
+    const groups = new Map();
+    devices.forEach(d => {
+      const name = (d.name || "").trim();
+      const key = name && name !== "Аноним" ? "n:" + name.toLowerCase() : "k:" + (d.key || d.id);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(d);
+    });
+    const list = [...groups.values()].map(arr => {
+      const sorted = arr.slice().sort((x, y) => (y.lastSeen || 0) - (x.lastSeen || 0));
+      return { latest: sorted[0], items: sorted };
+    }).sort((x, y) => (y.latest.lastSeen || 0) - (x.latest.lastSeen || 0));
+    $("v-dev").innerHTML = list.length ? list.map(g => {
+      const d = g.latest;
+      const first = Math.min(...g.items.map(x => x.firstSeen || Infinity));
+      const ids = g.items.map(x => x.id).join(",");
+      return '<div class="card item"><div class="grow"><b>' + esc(d.name || "Аноним") + "</b>" +
         '<div class="meta">' + esc(d.info || "") + (d.version ? " · версия " + esc(d.version) : "") + "</div>" +
-        '<div class="meta">Первый вход: ' + esc(fmt(d.firstSeen)) + " · последний: " + esc(fmt(d.lastSeen)) + "</div>" +
-      "</div></div>"
-    ).join("") : '<div class="empty">Устройств пока нет. Они появятся, когда кто-то откроет приложение.</div>';
+        '<div class="meta">Первый вход: ' + esc(fmt(first)) + " · последний: " + esc(fmt(d.lastSeen)) +
+          (g.items.length > 1 ? " · записей: " + g.items.length : "") + "</div>" +
+      "</div>" +
+      '<button class="btn danger" data-act="dev-del" data-ids="' + esc(ids) + '">Удалить</button></div>';
+    }).join("") : '<div class="empty">Устройств пока нет. Появятся, когда кто-то откроет установленное приложение.</div>';
   }
 
   function renderBackup() {
@@ -535,6 +551,18 @@
     if (!el) return;
     const act = el.dataset.act, id = el.dataset.id;
     try {
+      if (act === "dev-del") {
+        if (!armDelete(el)) return;
+        const idsToDel = el.dataset.ids.split(",").filter(Boolean);
+        if (demo) {
+          devices = devices.filter(x => !idsToDel.includes(x.id));
+          renderAll();
+        } else {
+          for (const did of idsToDel) await fdb.collection("devices").doc(did).delete();
+        }
+        toast("Удалено");
+        return;
+      }
       if (act === "fb-reply") {
         const ta = document.querySelector('textarea[data-fid="' + id + '"]');
         const t = ta ? ta.value.trim() : "";
