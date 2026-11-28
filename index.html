@@ -326,6 +326,9 @@
   .sharebtn { transition: transform .35s cubic-bezier(.34,1.3,.5,1), background .3s; }
   .sharebtn.open { transform: rotate(45deg); }
   .sharebtn { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--glass-edge); background: var(--glass-strong); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+  .msg-row.creator { --bub-mine: #f59e0b; --bub-other: #f59e0b; }
+  .msg-row.creator .bubble { color: #1a1200; font-weight: 500; }
+  .msg-row.creator .sender { color: #fbbf24; }
   .bubble.share { padding: 10px; display: flex; gap: 12px; align-items: center; min-width: 240px; cursor: pointer; }
   .sc-thumb { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 16px; background-size: cover; background-position: center; }
   .sc-txt { min-width: 0; }
@@ -636,6 +639,7 @@
     "linear-gradient(135deg,#3f3f46,#18181b 60%,#71717a)"
   ];
   const MAX_PHOTOS = 4;
+  const CREATOR_NAME = "Ваня";
 
   let db = null;
   let buildings = [], roofs = [], feedback = [];
@@ -1036,10 +1040,11 @@
           : "";
         inner = '<div class="bubble">' + quote + esc(m.text) + "</div>";
       }
-      return '<div class="msg-row ' + (me ? "me" : "other") + enterCls(m.id) + '" data-mid="' + esc(m.id) + '">' +
-        (me ? "" : '<div class="sender">' + esc(m.who || "Аноним") + "</div>") +
+      const creator = (m.who || "").trim() === CREATOR_NAME;
+      return '<div class="msg-row ' + (me ? "me" : "other") + (creator ? " creator" : "") + enterCls(m.id) + '" data-mid="' + esc(m.id) + '">' +
+        (me ? "" : '<div class="sender">' + (creator ? "👑 " : "") + esc(m.who || "Аноним") + "</div>") +
         inner +
-        '<div class="meta">' + esc(time) + (m.editedAt ? " · изменено" : "") + "</div>" +
+        '<div class="meta">' + (creator && me ? "👑 " : "") + esc(time) + (m.editedAt ? " · изменено" : "") + "</div>" +
       "</div>";
     }).join("");
     if (document.getElementById("s-chat").classList.contains("active")) {
@@ -1708,9 +1713,12 @@
             }
           };
         },
-        onSnapshot(next, onErr) {
+        onSnapshot(next, onErr, opts) {
+          const limit = opts && opts.limit;
           const load = async () => {
-            const { data, error } = await client.from(table).select("id,data,created_at").order("created_at", { ascending: true });
+            let q = client.from(table).select("id,data,created_at").order("created_at", { ascending: !limit });
+            if (limit) q = q.limit(limit);
+            const { data, error } = await q;
             if (error) { if (onErr) onErr(error); return; }
             next({ docs: data.map(r => ({ id: r.id, data: () => r.data })) });
           };
@@ -1731,7 +1739,7 @@
     db.collection("buildings").onSnapshot((snap) => { buildings = toList(snap); renderAll(); }, onErr);
     db.collection("roofs").onSnapshot((snap) => { roofs = toList(snap); renderAll(); }, onErr);
     db.collection("feedback").onSnapshot((snap) => { feedback = toList(snap); renderFeedback(); }, onErr);
-    db.collection("messages").onSnapshot((snap) => { messages = toList(snap); renderChat(); }, onErr);
+    db.collection("messages").onSnapshot((snap) => { messages = toList(snap); renderChat(); }, onErr, { limit: 300 });
   }
 
   function hasSupabase() {
