@@ -67,7 +67,6 @@
     backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
     box-shadow: inset 0 1px 0 var(--hi), 0 18px 40px rgba(0,0,0,.25); }
   .card:hover { border-color: rgba(255,255,255,.22); }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; letter-spacing: .02em; }
   .text { white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.45; }
   .reply { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(34,211,238,.12); border: 1px solid rgba(34,211,238,.25); font-size: 14px; }
@@ -77,11 +76,13 @@
   .sbadge.done { background: rgba(52,211,153,.2); color: #a7f3d0; }
   .sbadge.no { background: rgba(148,163,184,.2); color: #cbd5e1; }
 
-  textarea, input { width: 100%; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--edge); background: rgba(5,6,13,.5); color: #fff;
-    font: inherit; font-size: 15px; margin-top: 10px; outline: none; transition: border-color .2s, box-shadow .2s; }
-  textarea:focus, input:focus { border-color: rgba(34,211,238,.6); box-shadow: 0 0 0 4px rgba(34,211,238,.12); }
+  textarea, input, select { width: 100%; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--edge); background: rgba(5,6,13,.5); color: #fff;
+    font: inherit; font-size: 15px; margin-top: 8px; outline: none; transition: border-color .2s, box-shadow .2s; }
+  textarea:focus, input:focus, select:focus { border-color: rgba(34,211,238,.6); box-shadow: 0 0 0 4px rgba(34,211,238,.12); }
   textarea { min-height: 64px; resize: vertical; }
+  select option { background: #0b0d1a; }
   .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .lbl { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 2px; }
 
   .btn { padding: 9px 15px; border-radius: 999px; border: 1px solid var(--edge); background: var(--glass-strong); color: #fff; font: inherit; font-size: 13.5px;
     cursor: pointer; backdrop-filter: blur(14px); transition: transform .2s, background .2s; }
@@ -96,16 +97,29 @@
   .item { display: flex; gap: 14px; align-items: center; }
   .item .grow { flex: 1; min-width: 0; }
   .item b { font-size: 15px; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
   .log-card { grid-column: 1 / -1; }
   .log-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--edge); font-size: 14.5px; }
   .log-item:last-child { border-bottom: 0; }
   .log-item time { color: var(--muted); font-size: 12.5px; white-space: nowrap; min-width: 120px; padding-top: 2px; }
 
+  .pgrid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pthumb { position: relative; width: 84px; height: 84px; border-radius: 14px; background-size: cover; background-position: center; border: 1px solid var(--edge); }
+  .px { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; background: rgba(0,0,0,.7); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; }
+  .addtile { position: relative; width: 84px; height: 84px; border-radius: 14px; border: 1px dashed var(--edge); background: rgba(255,255,255,.04);
+    display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; overflow: hidden; }
+  .addtile input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+
+  .modal { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .mbox { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 26px; padding: 22px; background: rgba(14,16,30,.96);
+    border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--hi), 0 30px 60px rgba(0,0,0,.5); }
+  .mbox h2 { margin: 0 0 6px; font-size: 19px; }
+
   .err { color: #fda4af; font-size: 14px; min-height: 20px; margin-top: 10px; }
   .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: rgba(15,18,32,.8); border: 1px solid var(--edge);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 11px 18px; border-radius: 999px; font-size: 14px;
-    opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 20; box-shadow: inset 0 1px 0 var(--hi); }
+    opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 40; box-shadow: inset 0 1px 0 var(--hi); }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 820px) {
@@ -135,9 +149,10 @@
     <button class="btn" id="logoutBtn">Выйти</button>
   </header>
   <nav class="tabs">
-    <button class="tab on" data-view="fb">Отзывы <span class="count" id="c-fb"></span></button>
+    <button class="tab on" data-view="fb">Обратная связь <span class="count" id="c-fb"></span></button>
     <button class="tab" data-view="b">Здания <span class="count" id="c-b"></span></button>
     <button class="tab" data-view="r">Руфы <span class="count" id="c-r"></span></button>
+    <button class="tab" data-view="chat">Чат <span class="count" id="c-chat"></span></button>
     <button class="tab" data-view="dev">Устройства <span class="count" id="c-dev"></span></button>
     <button class="tab" data-view="log">Журнал</button>
     <button class="tab" data-view="trash">Корзина <span class="count" id="c-trash"></span></button>
@@ -147,11 +162,24 @@
     <section id="v-fb"></section>
     <section id="v-b" class="hidden"></section>
     <section id="v-r" class="hidden"></section>
+    <section id="v-chat" class="hidden"></section>
     <section id="v-dev" class="hidden"></section>
     <section id="v-log" class="hidden"></section>
     <section id="v-trash" class="hidden"></section>
     <section id="v-backup" class="hidden"></section>
   </main>
+</div>
+
+<!-- Окно редактирования -->
+<div id="editModal" class="modal hidden">
+  <div class="mbox">
+    <h2 id="emTitle">Изменить</h2>
+    <div id="emForm"></div>
+    <div class="row">
+      <button class="btn" data-act="em-cancel">Отмена</button>
+      <button class="btn primary" data-act="em-save">Сохранить</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -161,14 +189,16 @@
 <script>
 (function () {
   /* ============================================================
-     База: Supabase. Publishable-ключ публичный, его можно держать в коде.
+     База: Supabase. Публичный ключ можно держать в коде.
      ============================================================ */
   const SUPABASE_URL = "https://dgxkkxkynowjxbbpwqhd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_kgvEJe5LEfb42i5iDqZ0dg_1-SocVD3";
   const ADMIN_UID = "18de5a60-ee09-45f3-bb4c-67337a91db4d";
   const TRASH_DAYS = 7;
-  const FB_TYPES = { bug: "🐞 Баг", todo: "🛠 Недоделка", idea: "💡 Идея" };
+  const MAX_PHOTOS = 4;
+  const TYPES = { bug: "🐞 Баг", idea: "💡 Идея", todo: "🛠 Недоделка" };
   const STATUSES = { new: "Новое", work: "В работе", done: "Сделано", no: "Не будем" };
+  const LEVELS = { "": "—", easy: "Легко", mid: "Средне", hard: "Сложно" };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s)
@@ -176,10 +206,9 @@
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
   let fdb = null, auth = null, demo = false, started = false, purgeDone = false;
-  let feedback = [], buildings = [], roofs = [], logs = [];
-  let fbFilter = "all";
-  let view = "fb";
-  let devices = [];
+  let feedback = [], buildings = [], roofs = [], logs = [], messages = [], devices = [];
+  let view = "fb", fbType = "bug", fbFilter = "all", roofTab = "main";
+  let editState = null;
 
   function toast(msg) {
     const t = $("toast");
@@ -204,7 +233,9 @@
   }
 
   const fmt = (ts) => ts ? new Date(ts).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const fmtDay = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "не назначена";
   const statusOf = (f) => f.status || "new";
+  const photosOf = (b) => (b && b.photos && b.photos.length) ? b.photos : (b && b.photo ? [b.photo] : []);
   const titleOf = (b) => b ? (b.name || b.address) : "удалённое здание";
   const bOf = (id) => buildings.find(b => b.id === id);
   const active = (arr) => arr.filter(x => !x.deletedAt);
@@ -214,11 +245,584 @@
     ...feedback.filter(x => x.deletedAt).map(x => ({ col: "feedback", item: x, label: "отзыв от «" + (x.author || "Аноним") + "»" }))
   ].sort((a, b) => (b.item.deletedAt || 0) - (a.item.deletedAt || 0));
 
-  // ---------- Supabase: тот же интерфейс, что у Firestore ----------
-  let sbClient = null;
+  // ---------- фото (сжатие, как в приложении) ----------
+  function readPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const k = Math.min(1, 800 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          let out = "";
+          for (const q of [0.8, 0.7, 0.6, 0.5, 0.4]) { out = c.toDataURL("image/jpeg", q); if (out.length < 110000) break; }
+          resolve(out);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  async function readPhotos(files, room) {
+    const out = [];
+    for (const f of Array.from(files).slice(0, room)) {
+      try { out.push(await readPhoto(f)); } catch (e) { toast("Одно фото не прочиталось"); }
+    }
+    return out;
+  }
+
+  // ---------- запись: Supabase или демо ----------
+  function listOf(col) {
+    return col === "feedback" ? feedback : col === "roofs" ? roofs : col === "messages" ? messages : col === "devices" ? devices : buildings;
+  }
+  async function dbUpd(col, id, patch) {
+    if (demo) { Object.assign(listOf(col).find(x => x.id === id), patch); renderAll(); return; }
+    await fdb.collection(col).doc(id).update(patch);
+  }
+  async function dbHardDel(col, id) {
+    if (demo) {
+      const arr = listOf(col);
+      const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr.splice(i, 1);
+      renderAll();
+      return;
+    }
+    await fdb.collection(col).doc(id).delete();
+  }
+  async function log(text) {
+    const entry = { text, who: "Админ", at: Date.now() };
+    if (demo) { logs.unshift({ id: "l" + Date.now(), ...entry }); renderAll(); return; }
+    await fdb.collection("log").add(entry);
+  }
+
+  // Мягкое удаление: попадает в корзину на 7 дней
+  async function softDel(col, id, label) {
+    const now = Date.now();
+    await dbUpd(col, id, { deletedAt: now });
+    if (col === "buildings") {
+      for (const r of roofs.filter(x => x.buildingId === id && !x.deletedAt)) await dbUpd("roofs", r.id, { deletedAt: now });
+    }
+    await log("Удалил " + label + " (в корзине " + TRASH_DAYS + " дней)");
+  }
+  async function restore(col, id, label) {
+    const item = listOf(col).find(x => x.id === id);
+    const stamp = item ? item.deletedAt : 0;
+    await dbUpd(col, id, { deletedAt: null });
+    if (col === "buildings") {
+      for (const r of roofs.filter(x => x.buildingId === id && x.deletedAt === stamp)) await dbUpd("roofs", r.id, { deletedAt: null });
+    }
+    await log("Восстановил " + label);
+  }
+  async function hardDel(col, id, label) {
+    if (col === "buildings") {
+      for (const r of roofs.filter(x => x.buildingId === id)) await dbHardDel("roofs", r.id);
+    }
+    await dbHardDel(col, id);
+    await log("Окончательно удалил " + label);
+  }
+  async function purgeOld() {
+    if (purgeDone) return;
+    purgeDone = true;
+    const limit = Date.now() - TRASH_DAYS * 86400000;
+    const old = trashed().filter(t => t.item.deletedAt < limit);
+    for (const t of old) await hardDel(t.col, t.item.id, t.label);
+    if (old.length) toast("Из корзины очищено: " + old.length);
+  }
+
+  // ---------- вход ----------
+  function showLogin(msg) {
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("loginErr").textContent = msg || "";
+  }
+  function showApp() {
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+  }
+  async function doLogin() {
+    const email = $("email").value.trim(), pass = $("pass").value;
+    if (!email || !pass) { $("loginErr").textContent = "Введи почту и пароль"; return; }
+    $("loginErr").textContent = "";
+    try { await auth.signInWithEmailAndPassword(email, pass); }
+    catch (err) { $("loginErr").textContent = "Не удалось войти: " + (err.message || err.code); }
+  }
+
+  // ---------- счётчики ----------
+  function counts() {
+    const act = active(feedback);
+    $("c-fb").textContent = act.filter(f => statusOf(f) === "new").length || "";
+    $("c-b").textContent = active(buildings).length || "";
+    $("c-r").textContent = active(roofs).length || "";
+    $("c-chat").textContent = messages.length || "";
+    $("c-dev").textContent = devices.length || "";
+    $("c-trash").textContent = trashed().length || "";
+  }
+
+  // ---------- обратная связь ----------
+  function renderFeedback() {
+    const counts3 = { bug: 0, idea: 0, todo: 0 };
+    active(feedback).forEach(f => { if (counts3[f.type] !== undefined) counts3[f.type]++; });
+    const tabs = '<div class="filters">' +
+      Object.keys(TYPES).map(k =>
+        '<button class="chip ' + (fbType === k ? "on" : "") + '" data-ftype="' + k + '">' + TYPES[k] + " · " + counts3[k] + "</button>").join("") +
+      "</div>";
+    const list = active(feedback)
+      .filter(f => f.type === fbType)
+      .filter(f => fbFilter === "all" || statusOf(f) === fbFilter)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const statusTabs = '<div class="filters">' +
+      [["all", "Все"], ["new", "Новые"], ["work", "В работе"], ["done", "Сделано"], ["no", "Не будем"]]
+        .map(([k, v]) => '<button class="chip ' + (fbFilter === k ? "on" : "") + '" data-ffilter="' + k + '">' + v + "</button>").join("") +
+      "</div>";
+    const cards = list.length ? list.map(f => {
+      const st = statusOf(f);
+      return '<div class="card">' +
+        '<div class="meta">' + esc(f.author || "Аноним") + " · " + esc(fmt(f.createdAt)) +
+          '<span class="sbadge ' + st + '">' + STATUSES[st] + "</span></div>" +
+        '<div class="text">' + esc(f.text) + "</div>" +
+        (f.reply ? '<div class="reply"><b>Ответ:</b> ' + esc(f.reply) + "</div>" : "") +
+        '<textarea data-fid="' + esc(f.id) + '" placeholder="Ответить...">' + "</textarea>" +
+        '<div class="row">' +
+          Object.keys(STATUSES).map(k =>
+            '<button class="btn ' + (st === k ? "on" : "") + '" data-act="fb-status" data-id="' + esc(f.id) + '" data-st="' + k + '">' + STATUSES[k] + "</button>").join("") +
+        "</div>" +
+        '<div class="acts">' +
+          '<button class="btn primary" data-act="fb-reply" data-id="' + esc(f.id) + '">Ответить</button>' +
+          '<button class="btn" data-act="edit" data-col="feedback" data-id="' + esc(f.id) + '">Изменить</button>' +
+          '<button class="btn danger" data-act="soft-fb" data-id="' + esc(f.id) + '">В корзину</button>' +
+        "</div></div>";
+    }).join("") : '<div class="empty">Здесь пока пусто</div>';
+    $("v-fb").innerHTML = '<div class="filters" style="margin-bottom:6px"><b style="color:var(--muted);font-weight:500">Обратная связь</b></div>' + tabs + statusTabs + cards;
+  }
+
+  // ---------- здания ----------
+  function renderBuildings() {
+    const list = active(buildings).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $("v-b").innerHTML = list.length ? list.map(b => {
+      const p = photosOf(b)[0] || "";
+      return '<div class="card item">' +
+        '<div class="thumb" style="' + (p ? "background-image:url('" + esc(p) + "')" : "") + '"></div>' +
+        '<div class="grow"><b>' + esc(titleOf(b)) + "</b>" +
+          (b.name ? '<div class="meta">' + esc(b.address) + "</div>" : "") +
+          '<div class="meta">Уровень: ' + esc(LEVELS[b.level || ""]) + " · руфов: " + active(roofs).filter(r => r.buildingId === b.id).length + "</div>" +
+          '<div class="acts">' +
+            '<button class="btn" data-act="edit" data-col="buildings" data-id="' + esc(b.id) + '">Изменить</button>' +
+            '<button class="btn danger" data-act="soft-b" data-id="' + esc(b.id) + '">В корзину</button>' +
+          "</div></div></div>";
+    }).join("") : '<div class="empty">Зданий нет</div>';
+  }
+
+  // ---------- руфы: главная / идеи / руфнули ----------
+  function renderRoofs() {
+    const main = active(roofs).filter(r => r.date && !r.done).sort((a, b) => a.date.localeCompare(b.date));
+    const ideas = active(roofs).filter(r => !r.date && !r.done).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const done = active(roofs).filter(r => r.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+    const sets = { main, ideas, done };
+    const tabs = '<div class="filters">' +
+      [["main", "Главная · " + main.length], ["ideas", "Идеи · " + ideas.length], ["done", "Руфнули · " + done.length]]
+        .map(([k, v]) => '<button class="chip ' + (roofTab === k ? "on" : "") + '" data-rtab="' + k + '">' + v + "</button>").join("") +
+      "</div>";
+    const list = sets[roofTab];
+    const cards = list.length ? list.map(r => {
+      const meta = roofTab === "done"
+        ? "✅ Руфнули " + fmtDay(r.doneDate || r.date)
+        : roofTab === "main" ? "📅 " + fmtDay(r.date) : "💡 Идея, без даты";
+      return '<div class="card item"><div class="grow"><b>' + esc(titleOf(bOf(r.buildingId))) + "</b>" +
+        '<div class="meta">' + esc(meta) + "</div>" +
+        '<div class="acts">' +
+          '<button class="btn" data-act="edit" data-col="roofs" data-id="' + esc(r.id) + '">Изменить</button>' +
+          '<button class="btn danger" data-act="soft-r" data-id="' + esc(r.id) + '">В корзину</button>' +
+        "</div></div></div>";
+    }).join("") : '<div class="empty">Пусто</div>';
+    $("v-r").innerHTML = tabs + cards;
+  }
+
+  // ---------- чат ----------
+  function renderChat() {
+    const list = messages.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+    $("v-chat").innerHTML = list.length ? list.map(m =>
+      '<div class="card">' +
+        '<div class="meta">' + esc(m.who || "Аноним") + " · " + esc(fmt(m.at)) + (m.editedAt ? " · изменено" : "") +
+          (m.type === "share" ? " · карточка" : "") + "</div>" +
+        (m.type === "share" ? "" : '<div class="text">' + esc(m.text) + "</div>") +
+        '<div class="acts">' +
+          (m.type === "share" ? "" : '<button class="btn" data-act="edit" data-col="messages" data-id="' + esc(m.id) + '">Изменить</button>') +
+          '<button class="btn danger" data-act="chat-del" data-id="' + esc(m.id) + '">Удалить</button>' +
+        "</div></div>"
+    ).join("") : '<div class="empty">Сообщений нет</div>';
+  }
+
+  // ---------- устройства ----------
+  function renderDevices() {
+    const groups = new Map();
+    devices.forEach(d => {
+      const name = (d.name || "").trim();
+      const key = name && name !== "Аноним" ? "n:" + name.toLowerCase() : "k:" + (d.key || d.id);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(d);
+    });
+    const list = [...groups.values()].map(arr => {
+      const sorted = arr.slice().sort((x, y) => (y.lastSeen || 0) - (x.lastSeen || 0));
+      return { latest: sorted[0], items: sorted };
+    }).sort((x, y) => (y.latest.lastSeen || 0) - (x.latest.lastSeen || 0));
+    $("v-dev").innerHTML = list.length ? list.map(g => {
+      const d = g.latest;
+      const first = Math.min(...g.items.map(x => x.firstSeen || Infinity));
+      const ids = g.items.map(x => x.id).join(",");
+      return '<div class="card item"><div class="grow"><b>' + esc(d.name || "Аноним") + "</b>" +
+        '<div class="meta">' + esc(d.info || "") + (d.version ? " · версия " + esc(d.version) : "") + "</div>" +
+        '<div class="meta">Первый вход: ' + esc(fmt(first)) + " · последний: " + esc(fmt(d.lastSeen)) +
+          (g.items.length > 1 ? " · записей: " + g.items.length : "") + "</div>" +
+        '<div class="acts">' +
+          '<button class="btn" data-act="edit" data-col="devices" data-id="' + esc(d.id) + '">Изменить имя</button>' +
+          '<button class="btn danger" data-act="dev-del" data-ids="' + esc(ids) + '">Удалить</button>' +
+        "</div></div></div>";
+    }).join("") : '<div class="empty">Устройств пока нет. Появятся, когда кто-то откроет установленное приложение.</div>';
+  }
+
+  // ---------- журнал, корзина, копия ----------
+  function renderLog() {
+    const list = logs.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+    $("v-log").innerHTML = '<div class="card log-card">' + (list.length
+      ? list.map(l => '<div class="log-item"><time>' + esc(fmt(l.at)) + "</time><div>" + (l.who ? "<b>" + esc(l.who) + ":</b> " : "") + esc(l.text) + "</div></div>").join("")
+      : '<div class="empty" style="padding:20px">Действий пока нет</div>') + "</div>";
+  }
+  function renderTrash() {
+    const list = trashed();
+    $("v-trash").innerHTML = list.length
+      ? '<div class="filters"><span class="meta">Удалённое хранится ' + TRASH_DAYS + " дней, потом очищается само.</span></div>" + list.map(t => {
+          const left = Math.max(0, Math.ceil((t.item.deletedAt + TRASH_DAYS * 86400000 - Date.now()) / 86400000));
+          const label = t.label.charAt(0).toUpperCase() + t.label.slice(1);
+          return '<div class="card item"><div class="grow"><b>' + esc(label) + "</b>" +
+            '<div class="meta">Удалено ' + esc(fmt(t.item.deletedAt)) + " · осталось " + left + " дн.</div>" +
+            '<div class="acts">' +
+              '<button class="btn ok" data-act="restore" data-col="' + t.col + '" data-id="' + esc(t.item.id) + '" data-label="' + esc(t.label) + '">Восстановить</button>' +
+              '<button class="btn danger" data-act="hard" data-col="' + t.col + '" data-id="' + esc(t.item.id) + '" data-label="' + esc(t.label) + '">Навсегда</button>' +
+            "</div></div></div>";
+        }).join("")
+      : '<div class="empty">Корзина пуста</div>';
+  }
+  function renderBackup() {
+    $("v-backup").innerHTML = '<div class="card log-card">' +
+      '<h2 style="margin:0 0 8px;font-size:18px">Резервная копия</h2>' +
+      '<div class="meta" style="font-size:14px">Скачивает все здания, руфы, обратную связь, чат, устройства и журнал одним файлом. Фото тоже входят, поэтому файл может быть большим.</div>' +
+      '<div class="row"><button class="btn primary" data-act="backup">Скачать копию (JSON)</button></div>' +
+    "</div>";
+  }
+
+  function renderView(v) {
+    if (v === "fb") renderFeedback();
+    else if (v === "b") renderBuildings();
+    else if (v === "r") renderRoofs();
+    else if (v === "chat") renderChat();
+    else if (v === "dev") renderDevices();
+    else if (v === "log") renderLog();
+    else if (v === "trash") renderTrash();
+    else if (v === "backup") renderBackup();
+  }
+  function renderAll() {
+    const y = window.scrollY;
+    counts();
+    renderView(view);
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
+
+  // ---------- окно редактирования: любое поле любой записи ----------
+  const SPEC = {
+    buildings: [
+      { k: "name", t: "text", l: "Название" },
+      { k: "address", t: "text", l: "Адрес" },
+      { k: "level", t: "select", l: "Уровень", o: Object.entries(LEVELS) },
+      { k: "security", t: "area", l: "Защита" },
+      { k: "take", t: "area", l: "Что взять с собой" },
+      { k: "note", t: "area", l: "Заметки" },
+      { k: "photos", t: "photos", l: "Фото (до " + MAX_PHOTOS + ")" }
+    ],
+    roofs: [
+      { k: "buildingId", t: "bsel", l: "Здание" },
+      { k: "date", t: "date", l: "Дата руфа (пусто — идея)" },
+      { k: "done", t: "select", l: "Статус", o: [["no", "Запланирован / идея"], ["yes", "Руфнули"]] },
+      { k: "doneDate", t: "date", l: "Дата, когда руфнули" },
+      { k: "reportNote", t: "area", l: "Заметка к отчёту" },
+      { k: "reportPhotos", t: "photos", l: "Фото-отчёт (до " + MAX_PHOTOS + ")" }
+    ],
+    feedback: [
+      { k: "type", t: "select", l: "Тип", o: Object.entries(TYPES).map(([k, v]) => [k, v]) },
+      { k: "author", t: "text", l: "Автор" },
+      { k: "text", t: "area", l: "Текст" },
+      { k: "status", t: "select", l: "Статус", o: Object.entries(STATUSES) },
+      { k: "reply", t: "area", l: "Ответ" }
+    ],
+    messages: [ { k: "text", t: "area", l: "Текст сообщения" } ],
+    devices: [ { k: "name", t: "text", l: "Имя (его перезапишет человек, когда откроет приложение)" } ]
+  };
+  const TITLES = { buildings: "Здание", roofs: "Руф", feedback: "Обратная связь", messages: "Сообщение", devices: "Устройство" };
+
+  function photoKey(k) { return k === "photos" ? "photos" : k; }
+  function renderEditPhotos(k) {
+    const box = $("ph_" + k);
+    const arr = editState.photos[k] || [];
+    box.innerHTML = arr.map((p, i) =>
+      '<div class="pthumb" style="background-image:url(\'' + esc(p) + '\')"><button class="px" data-act="em-ph-rm" data-k="' + k + '" data-i="' + i + '">×</button></div>').join("") +
+      (arr.length < MAX_PHOTOS ? '<div class="addtile"><span>📷 Добавить</span><input type="file" accept="image/*" multiple id="pi_' + k + '"></div>' : "");
+    const inp = $("pi_" + k);
+    if (inp) inp.addEventListener("change", async (e) => {
+      const room = MAX_PHOTOS - (editState.photos[k] || []).length;
+      if (room <= 0) return;
+      editState.photos[k] = (editState.photos[k] || []).concat(await readPhotos(e.target.files, room));
+      renderEditPhotos(k);
+    });
+  }
+
+  function openEdit(col, id) {
+    const item = listOf(col).find(x => x.id === id);
+    if (!item) return toast("Запись не найдена");
+    editState = { col, id, photos: {} };
+    const spec = SPEC[col];
+    $("emTitle").textContent = "Изменить: " + TITLES[col];
+    $("emForm").innerHTML = spec.map(f => {
+      const id2 = "ef_" + f.k;
+      if (f.t === "photos") {
+        editState.photos[f.k] = f.k === "photos" ? photosOf(item).slice() : (item[f.k] || []).slice();
+        return '<label class="lbl">' + esc(f.l) + '</label><div class="pgrid" id="ph_' + f.k + '"></div>';
+      }
+      if (f.t === "area") return '<label class="lbl">' + esc(f.l) + '</label><textarea id="' + id2 + '">' + esc(item[f.k]) + "</textarea>";
+      if (f.t === "text") return '<label class="lbl">' + esc(f.l) + '</label><input id="' + id2 + '" value="' + esc(item[f.k]) + '">';
+      if (f.t === "date") return '<label class="lbl">' + esc(f.l) + '</label><input type="date" id="' + id2 + '" value="' + esc(item[f.k] || "") + '">';
+      if (f.t === "bsel") {
+        const opts = active(buildings).map(b => '<option value="' + esc(b.id) + '"' + (b.id === item.buildingId ? " selected" : "") + ">" + esc(titleOf(b)) + "</option>").join("");
+        return '<label class="lbl">' + esc(f.l) + '</label><select id="' + id2 + '">' + opts + "</select>";
+      }
+      // select
+      let cur = item[f.k];
+      if (f.k === "done") cur = item.done ? "yes" : "no";
+      const opts = f.o.map(([v, lbl]) => '<option value="' + esc(v) + '"' + (String(cur == null ? "" : cur) === String(v) ? " selected" : "") + ">" + esc(lbl) + "</option>").join("");
+      return '<label class="lbl">' + esc(f.l) + '</label><select id="' + id2 + '">' + opts + "</select>";
+    }).join("");
+    spec.forEach(f => { if (f.t === "photos") renderEditPhotos(f.k); });
+    $("editModal").classList.remove("hidden");
+  }
+  function closeEdit() { $("editModal").classList.add("hidden"); editState = null; }
+
+  async function saveEdit() {
+    if (!editState) return;
+    const { col, id } = editState;
+    const spec = SPEC[col];
+    const patch = {};
+    for (const f of spec) {
+      if (f.t === "photos") { patch[f.k] = editState.photos[f.k] || []; continue; }
+      const el = $("ef_" + f.k);
+      if (!el) continue;
+      if (f.k === "done") { patch.done = el.value === "yes"; continue; }
+      if (f.k === "date" || f.k === "doneDate") { patch[f.k] = el.value || ""; continue; }
+      if (f.k === "status") { patch.status = el.value; continue; }
+      if (f.t === "select" || f.t === "bsel") { patch[f.k] = el.value; continue; }
+      patch[f.k] = el.value.trim();
+    }
+    if (col === "buildings") { patch.photo = ""; }
+    if (col === "feedback" && patch.reply) patch.replyAt = Date.now();
+    if (col === "messages") patch.editedAt = Date.now();
+    if (col === "roofs" && patch.done && !patch.doneAt) patch.doneAt = Date.now();
+    try {
+      await dbUpd(col, id, patch);
+      const item = listOf(col).find(x => x.id === id);
+      const label = col === "buildings" ? "здание «" + titleOf(item) + "»"
+        : col === "roofs" ? "руф «" + titleOf(bOf(item && item.buildingId)) + "»"
+        : col === "feedback" ? "отзыв от «" + ((item && item.author) || "Аноним") + "»"
+        : col === "messages" ? "сообщение в чате"
+        : "устройство «" + ((item && item.name) || "Аноним") + "»";
+      await log("Изменил " + label);
+      closeEdit();
+      toast("Сохранено");
+    } catch (err) { toast("Не сохранилось: " + (err.message || "ошибка")); }
+  }
+
+  // ---------- данные (Supabase) ----------
+  function startListeners() {
+    if (started) return;
+    started = true;
+    const toList = (snap) => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const onErr = (err) => toast("Ошибка: " + (err.message || err.code));
+    fdb.collection("feedback").onSnapshot((s) => { feedback = toList(s); renderAll(); }, onErr);
+    fdb.collection("buildings").onSnapshot((s) => { buildings = toList(s); renderAll(); purgeOld(); }, onErr);
+    fdb.collection("roofs").onSnapshot((s) => { roofs = toList(s); renderAll(); purgeOld(); }, onErr);
+    fdb.collection("messages").onSnapshot((s) => { messages = toList(s); renderAll(); }, onErr, { limit: 500 });
+    fdb.collection("devices").onSnapshot((s) => { devices = toList(s); renderAll(); }, onErr);
+    fdb.collection("log").onSnapshot((s) => { logs = toList(s); renderAll(); }, onErr, { limit: 300 });
+  }
+
+  function startDemo() {
+    demo = true;
+    const now = Date.now();
+    buildings = [
+      { id: "b1", name: "Заброшка на Кирова", address: "ул. Кирова, 7", level: "easy", security: "Охраны нет", take: "Фонарик", note: "", photos: [], createdAt: 1 },
+      { id: "b2", name: "", address: "Ленинский пр., 42", level: "mid", security: "Домофон", take: "", note: "", photos: [], createdAt: 2 }
+    ];
+    roofs = [
+      { id: "r1", buildingId: "b1", date: "2026-12-01", createdAt: 3, done: false },
+      { id: "r2", buildingId: "b2", date: "", createdAt: 4, done: false },
+      { id: "r3", buildingId: "b1", date: "2026-11-10", done: true, doneDate: "2026-11-10", doneAt: now, reportNote: "Вошли со двора", reportPhotos: [], createdAt: 5 }
+    ];
+    feedback = [
+      { id: "f1", type: "bug", author: "Матвей", text: "Кнопка не нажимается", createdAt: now - 3600e3 },
+      { id: "f2", type: "idea", author: "Vicas", text: "Добавить фото в ленту", createdAt: now - 86400e3, reply: "Сделаем", status: "work" },
+      { id: "f3", type: "todo", author: "Матвей", text: "Погода на дату руфа", createdAt: now - 2 * 86400e3, status: "no" }
+    ];
+    messages = [ { id: "m1", who: "Vicas", authorId: "x", text: "Всем привет", at: now - 3600e3 } ];
+    devices = [
+      { id: "d1", key: "demo1", name: "Vicas", info: "приложение, Android", version: "1.2", firstSeen: now - 5 * 86400e3, lastSeen: now - 3600e3 }
+    ];
+    logs = [ { id: "l1", who: "Админ", text: "Ответил на отзыв от «Vicas»", at: now - 86400e3 } ];
+    showApp();
+    renderAll();
+    toast("Демо-режим: изменения не сохраняются");
+  }
+
+  // ---------- переключение разделов ----------
+  document.querySelectorAll(".tab").forEach(tabBtn => tabBtn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t === tabBtn));
+    const all = ["fb", "b", "r", "chat", "dev", "log", "trash", "backup"];
+    all.forEach(v => $("v-" + v).classList.toggle("hidden", v !== tabBtn.dataset.view));
+    view = tabBtn.dataset.view;
+    renderView(view);
+  }));
+
+  // ---------- действия ----------
+  document.addEventListener("click", async (e) => {
+    if (e.target.id === "loginBtn") return doLogin();
+    if (e.target.id === "logoutBtn") {
+      if (demo) return toast("В демо-режиме выход недоступен");
+      return auth.signOut();
+    }
+    const ft = e.target.closest("[data-ftype]");
+    if (ft) { fbType = ft.dataset.ftype; renderFeedback(); return; }
+    const ff = e.target.closest("[data-ffilter]");
+    if (ff) { fbFilter = ff.dataset.ffilter; renderFeedback(); return; }
+    const rt = e.target.closest("[data-rtab]");
+    if (rt) { roofTab = rt.dataset.rtab; renderRoofs(); return; }
+
+    const el = e.target.closest("[data-act]");
+    if (!el) return;
+    const act = el.dataset.act, id = el.dataset.id;
+    try {
+      if (act === "em-cancel") return closeEdit();
+      if (act === "em-save") return saveEdit();
+      if (act === "em-ph-rm") {
+        editState.photos[el.dataset.k].splice(Number(el.dataset.i), 1);
+        return renderEditPhotos(el.dataset.k);
+      }
+      if (act === "edit") return openEdit(el.dataset.col, id);
+
+      if (act === "fb-reply") {
+        const ta = document.querySelector('textarea[data-fid="' + id + '"]');
+        const t = ta ? ta.value.trim() : "";
+        if (!t) return toast("Напиши ответ");
+        const f = feedback.find(x => x.id === id);
+        await dbUpd("feedback", id, { reply: t, replyAt: Date.now() });
+        await log("Ответил на отзыв от «" + ((f && f.author) || "Аноним") + "»");
+        toast("Ответ сохранён");
+        return;
+      }
+      if (act === "fb-status") {
+        const f = feedback.find(x => x.id === id);
+        const st = el.dataset.st;
+        await dbUpd("feedback", id, { status: st });
+        await log("Отзыв от «" + ((f && f.author) || "Аноним") + "»: статус → " + STATUSES[st]);
+        return;
+      }
+      if (act === "soft-fb") {
+        if (!armDelete(el)) return;
+        const f = feedback.find(x => x.id === id);
+        await softDel("feedback", id, "отзыв от «" + ((f && f.author) || "Аноним") + "»");
+        return;
+      }
+      if (act === "soft-r") {
+        if (!armDelete(el)) return;
+        const r = roofs.find(x => x.id === id);
+        await softDel("roofs", id, "руф «" + titleOf(bOf(r && r.buildingId)) + "»");
+        return;
+      }
+      if (act === "soft-b") {
+        if (!armDelete(el)) return;
+        await softDel("buildings", id, "здание «" + titleOf(bOf(id)) + "» и его руфы");
+        return;
+      }
+      if (act === "chat-del") {
+        if (!armDelete(el)) return;
+        await dbHardDel("messages", id);
+        await log("Удалил сообщение в чате");
+        return;
+      }
+      if (act === "dev-del") {
+        if (!armDelete(el)) return;
+        const ids = el.dataset.ids.split(",").filter(Boolean);
+        if (demo) { devices = devices.filter(x => !ids.includes(x.id)); renderAll(); }
+        else for (const did of ids) await fdb.collection("devices").doc(did).delete();
+        toast("Удалено");
+        return;
+      }
+      if (act === "restore") {
+        await restore(el.dataset.col, id, el.dataset.label);
+        toast("Восстановлено");
+        return;
+      }
+      if (act === "hard") {
+        if (!armDelete(el)) return;
+        await hardDel(el.dataset.col, id, el.dataset.label);
+        return;
+      }
+      if (act === "backup") {
+        const data = { exportedAt: new Date().toISOString(), buildings, roofs, feedback, messages, devices, log: logs };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const d = new Date();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "rufers-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        await log("Скачал резервную копию");
+        return;
+      }
+    } catch (err) {
+      toast("Не удалось: " + (err.message || err.code || "ошибка"));
+    }
+  });
+
+  $("pass").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+  $("editModal").addEventListener("click", (e) => { if (e.target === $("editModal")) closeEdit(); });
+
+  // ---------- старт ----------
+  function init() {
+    if (SUPABASE_URL === "PASTE_HERE") { startDemo(); return; }
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    fdb = makeSupabaseDb(client);
+    auth = {
+      signInWithEmailAndPassword: async (email, pass) => {
+        const r = await client.auth.signInWithPassword({ email, password: pass });
+        if (r.error) throw r.error;
+        return r;
+      },
+      signOut: () => client.auth.signOut(),
+      onAuthStateChanged: (cb) => {
+        client.auth.getSession().then(r => cb(r.data.session ? r.data.session.user : null));
+        client.auth.onAuthStateChange((_e, sess) => cb(sess ? sess.user : null));
+      }
+    };
+    auth.onAuthStateChanged((user) => {
+      if (user && user.id === ADMIN_UID) { showApp(); startListeners(); }
+      else if (user) { auth.signOut(); showLogin("Этот аккаунт не администратор"); }
+      else showLogin("");
+    });
+  }
+
+  // Адаптер Supabase с тем же интерфейсом, что у Firestore
   function makeSupabaseDb(client) {
     const loaders = {};
-    // несколько изменений подряд — одна загрузка (не дёргаем экран на каждое изменение)
     const timers = {};
     const reload = (table) => {
       clearTimeout(timers[table]);
@@ -268,388 +872,6 @@
     return { collection };
   }
 
-  // ---------- запись: Supabase или демо ----------
-  function listOf(col) { return col === "feedback" ? feedback : col === "roofs" ? roofs : buildings; }
-  async function dbUpd(col, id, patch) {
-    if (demo) { Object.assign(listOf(col).find(x => x.id === id), patch); renderAll(); return; }
-    await fdb.collection(col).doc(id).update(patch);
-  }
-  async function dbHardDel(col, id) {
-    if (demo) {
-      const arr = listOf(col);
-      const i = arr.findIndex(x => x.id === id);
-      if (i >= 0) arr.splice(i, 1);
-      renderAll();
-      return;
-    }
-    await fdb.collection(col).doc(id).delete();
-  }
-  async function log(text) {
-    const entry = { text, who: "Админ", at: Date.now() };
-    if (demo) { logs.unshift({ id: "l" + Date.now(), ...entry }); renderLog(); counts(); return; }
-    await fdb.collection("log").add(entry);
-  }
-
-  // Мягкое удаление: попадает в корзину на 7 дней
-  async function softDel(col, id, label) {
-    const now = Date.now();
-    await dbUpd(col, id, { deletedAt: now });
-    if (col === "buildings") {
-      for (const r of roofs.filter(x => x.buildingId === id && !x.deletedAt)) {
-        await dbUpd("roofs", r.id, { deletedAt: now });
-      }
-    }
-    await log("Удалил " + label + " (в корзине " + TRASH_DAYS + " дней)");
-  }
-  async function restore(col, id, label) {
-    const item = listOf(col).find(x => x.id === id);
-    const stamp = item ? item.deletedAt : 0;
-    await dbUpd(col, id, { deletedAt: null });
-    if (col === "buildings") {
-      for (const r of roofs.filter(x => x.buildingId === id && x.deletedAt === stamp)) {
-        await dbUpd("roofs", r.id, { deletedAt: null });
-      }
-    }
-    await log("Восстановил " + label);
-  }
-  async function hardDel(col, id, label) {
-    if (col === "buildings") {
-      for (const r of roofs.filter(x => x.buildingId === id)) await dbHardDel("roofs", r.id);
-    }
-    await dbHardDel(col, id);
-    await log("Окончательно удалил " + label);
-  }
-  // Автоочистка: всё, что лежит в корзине дольше 7 дней, удаляется навсегда (один раз за сессию)
-  async function purgeOld() {
-    if (purgeDone) return;
-    purgeDone = true;
-    const limit = Date.now() - TRASH_DAYS * 86400000;
-    const old = trashed().filter(t => t.item.deletedAt < limit);
-    for (const t of old) await hardDel(t.col, t.item.id, t.label);
-    if (old.length) toast("Из корзины очищено: " + old.length);
-  }
-
-  // ---------- вход ----------
-  function showLogin(msg) {
-    $("app").classList.add("hidden");
-    $("login").classList.remove("hidden");
-    $("loginErr").textContent = msg || "";
-  }
-  function showApp() {
-    $("login").classList.add("hidden");
-    $("app").classList.remove("hidden");
-  }
-  async function doLogin() {
-    const email = $("email").value.trim(), pass = $("pass").value;
-    if (!email || !pass) { $("loginErr").textContent = "Введи почту и пароль"; return; }
-    $("loginErr").textContent = "";
-    try { await auth.signInWithEmailAndPassword(email, pass); }
-    catch (err) { $("loginErr").textContent = "Не удалось войти: " + (err.code || err.message); }
-  }
-
-  // ---------- рендер ----------
-  function counts() {
-    $("c-fb").textContent = active(feedback).filter(f => statusOf(f) === "new").length || "";
-    $("c-b").textContent = active(buildings).length || "";
-    $("c-r").textContent = active(roofs).length || "";
-    $("c-trash").textContent = trashed().length || "";
-    $("c-dev").textContent = devices.length || "";
-  }
-
-  function renderFeedback() {
-    const list = active(feedback)
-      .filter(f => fbFilter === "all" || statusOf(f) === fbFilter)
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    const filters = '<div class="filters">' +
-      [["all", "Все"], ["new", "Новые"], ["work", "В работе"], ["done", "Сделано"], ["no", "Не будем"]]
-        .map(([k, v]) => '<button class="chip ' + (fbFilter === k ? "on" : "") + '" data-ffilter="' + k + '">' + v + "</button>").join("") +
-      "</div>";
-    const cards = list.length ? list.map(f => {
-      const st = statusOf(f);
-      return '<div class="card">' +
-        '<div class="meta">' + esc(FB_TYPES[f.type] || "") + " · " + esc(f.author || "Аноним") + " · " + esc(fmt(f.createdAt)) +
-          '<span class="sbadge ' + st + '">' + STATUSES[st] + "</span></div>" +
-        '<div class="text">' + esc(f.text) + "</div>" +
-        (f.reply ? '<div class="reply"><b>Твой ответ:</b> ' + esc(f.reply) + "</div>" : "") +
-        '<textarea data-fid="' + esc(f.id) + '" placeholder="Ответить...">' + "</textarea>" +
-        '<div class="row">' +
-          Object.keys(STATUSES).map(k =>
-            '<button class="btn ' + (st === k ? "on" : "") + '" data-act="fb-status" data-id="' + esc(f.id) + '" data-st="' + k + '">' + STATUSES[k] + "</button>").join("") +
-        "</div>" +
-        '<div class="row">' +
-          '<button class="btn primary" data-act="fb-reply" data-id="' + esc(f.id) + '">Ответить</button>' +
-          '<button class="btn danger" data-act="soft-fb" data-id="' + esc(f.id) + '">В корзину</button>' +
-        "</div></div>";
-    }).join("") : '<div class="empty">Нет сообщений в этом фильтре</div>';
-    $("v-fb").innerHTML = filters + cards;
-  }
-
-  function renderBuildings() {
-    const list = active(buildings).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    $("v-b").innerHTML = list.length ? list.map(b => {
-      const photo = (b.photos && b.photos[0]) || b.photo || "";
-      return '<div class="card item">' +
-        '<div class="thumb" style="' + (photo ? "background-image:url('" + esc(photo) + "')" : "") + '"></div>' +
-        '<div class="grow"><b>' + esc(titleOf(b)) + "</b>" +
-          (b.name ? '<div class="meta">' + esc(b.address) + "</div>" : "") +
-          '<div class="meta">Руфов: ' + active(roofs).filter(r => r.buildingId === b.id).length + "</div></div>" +
-        '<button class="btn danger" data-act="soft-b" data-id="' + esc(b.id) + '">В корзину</button>' +
-      "</div>";
-    }).join("") : '<div class="empty">Зданий нет</div>';
-  }
-
-  function renderRoofs() {
-    const list = active(roofs).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
-    $("v-r").innerHTML = list.length ? list.map(r =>
-      '<div class="card item">' +
-        '<div class="grow"><b>' + esc(titleOf(bOf(r.buildingId))) + "</b>" +
-          '<div class="meta">' + (r.done ? "✅ Руфнули " + esc(r.doneDate || "") : (r.date ? "📅 " + esc(r.date) : "Идея, без даты")) + "</div></div>" +
-        '<button class="btn danger" data-act="soft-r" data-id="' + esc(r.id) + '">В корзину</button>' +
-      "</div>"
-    ).join("") : '<div class="empty">Руфов нет</div>';
-  }
-
-  function renderLog() {
-    const list = logs.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 200);
-    $("v-log").innerHTML = '<div class="card log-card">' + (list.length
-      ? list.map(l => '<div class="log-item"><time>' + esc(fmt(l.at)) + "</time><div>" + (l.who ? "<b>" + esc(l.who) + ":</b> " : "") + esc(l.text) + "</div></div>").join("")
-      : '<div class="empty" style="padding:20px">Действий пока нет</div>') + "</div>";
-  }
-
-  function renderTrash() {
-    const list = trashed();
-    $("v-trash").innerHTML = list.length
-      ? '<div class="filters"><span class="meta">Удалённое хранится ' + TRASH_DAYS + " дней, потом очищается само.</span></div>" + list.map(t => {
-          const left = Math.max(0, Math.ceil((t.item.deletedAt + TRASH_DAYS * 86400000 - Date.now()) / 86400000));
-          const label = t.label.charAt(0).toUpperCase() + t.label.slice(1);
-          return '<div class="card item">' +
-            '<div class="grow"><b>' + esc(label) + "</b>" +
-              '<div class="meta">Удалено ' + esc(fmt(t.item.deletedAt)) + " · осталось " + left + " дн.</div></div>" +
-            '<div class="row" style="margin:0">' +
-              '<button class="btn ok" data-act="restore" data-col="' + t.col + '" data-id="' + esc(t.item.id) + '" data-label="' + esc(t.label) + '">Восстановить</button>' +
-              '<button class="btn danger" data-act="hard" data-col="' + t.col + '" data-id="' + esc(t.item.id) + '" data-label="' + esc(t.label) + '">Навсегда</button>' +
-            "</div></div>";
-        }).join("")
-      : '<div class="empty">Корзина пуста</div>';
-  }
-
-  function renderDevices() {
-    // одинаковые имена — одна карточка; без имени — отдельно по каждой записи
-    const groups = new Map();
-    devices.forEach(d => {
-      const name = (d.name || "").trim();
-      const key = name && name !== "Аноним" ? "n:" + name.toLowerCase() : "k:" + (d.key || d.id);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(d);
-    });
-    const list = [...groups.values()].map(arr => {
-      const sorted = arr.slice().sort((x, y) => (y.lastSeen || 0) - (x.lastSeen || 0));
-      return { latest: sorted[0], items: sorted };
-    }).sort((x, y) => (y.latest.lastSeen || 0) - (x.latest.lastSeen || 0));
-    $("v-dev").innerHTML = list.length ? list.map(g => {
-      const d = g.latest;
-      const first = Math.min(...g.items.map(x => x.firstSeen || Infinity));
-      const ids = g.items.map(x => x.id).join(",");
-      return '<div class="card item"><div class="grow"><b>' + esc(d.name || "Аноним") + "</b>" +
-        '<div class="meta">' + esc(d.info || "") + (d.version ? " · версия " + esc(d.version) : "") + "</div>" +
-        '<div class="meta">Первый вход: ' + esc(fmt(first)) + " · последний: " + esc(fmt(d.lastSeen)) +
-          (g.items.length > 1 ? " · записей: " + g.items.length : "") + "</div>" +
-      "</div>" +
-      '<button class="btn danger" data-act="dev-del" data-ids="' + esc(ids) + '">Удалить</button></div>';
-    }).join("") : '<div class="empty">Устройств пока нет. Появятся, когда кто-то откроет установленное приложение.</div>';
-  }
-
-  function renderBackup() {
-    $("v-backup").innerHTML = '<div class="card log-card">' +
-      '<h2 style="margin:0 0 8px;font-size:18px">Резервная копия</h2>' +
-      '<div class="meta" style="font-size:14px">Скачивает все здания, руфы, отзывы и журнал одним файлом. Фото тоже входят, поэтому файл может быть большим.</div>' +
-      '<div class="row"><button class="btn primary" data-act="backup">Скачать копию (JSON)</button></div>' +
-    "</div>";
-  }
-
-  function renderView(v) {
-    if (v === "fb") renderFeedback();
-    else if (v === "b") renderBuildings();
-    else if (v === "r") renderRoofs();
-    else if (v === "log") renderLog();
-    else if (v === "dev") renderDevices();
-    else if (v === "trash") renderTrash();
-    else if (v === "backup") renderBackup();
-  }
-
-  // обновляем счётчики и только открытую вкладку
-  function renderAll() {
-    const y = window.scrollY;
-    counts();
-    renderView(view);
-    if (window.scrollY !== y) window.scrollTo(0, y);
-  }
-
-  // ---------- данные ----------
-  function startListeners() {
-    if (started) return;
-    started = true;
-    const toList = (snap) => snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    const onErr = (err) => toast("Ошибка: " + (err.code || err.message));
-    fdb.collection("feedback").onSnapshot((s) => { feedback = toList(s); renderAll(); }, onErr);
-    fdb.collection("buildings").onSnapshot((s) => { buildings = toList(s); renderAll(); purgeOld(); }, onErr);
-    fdb.collection("roofs").onSnapshot((s) => { roofs = toList(s); renderAll(); purgeOld(); }, onErr);
-    fdb.collection("log").onSnapshot((s) => { logs = toList(s); renderAll(); }, onErr, { limit: 300 });
-    fdb.collection("devices").onSnapshot((s) => { devices = toList(s); renderAll(); }, onErr);
-  }
-
-  function startDemo() {
-    demo = true;
-    const now = Date.now();
-    buildings = [
-      { id: "b1", name: "Заброшка на Кирова", address: "ул. Кирова, 7", photos: [], createdAt: 1 },
-      { id: "b2", name: "", address: "Ленинский пр., 42", photos: [], createdAt: 2 },
-      { id: "b3", name: "Старый элеватор", address: "Станционная, 3", photos: [], createdAt: 3, deletedAt: now - 2 * 86400000 }
-    ];
-    roofs = [
-      { id: "r1", buildingId: "b1", date: "2026-12-01", createdAt: 3 },
-      { id: "r2", buildingId: "b2", date: "", createdAt: 4 },
-      { id: "r3", buildingId: "b1", date: "2026-11-10", done: true, doneDate: "2026-11-10", createdAt: 5 }
-    ];
-    feedback = [
-      { id: "f1", type: "bug", author: "Матвей", text: "Кнопка удалить не нажимается на айфоне", createdAt: now - 3600e3 },
-      { id: "f2", type: "idea", author: "Vicas", text: "Добавить фото в ленту", createdAt: now - 86400e3, reply: "Сделаем на следующей неделе", status: "work" },
-      { id: "f3", type: "todo", author: "Матвей", text: "Хочу видеть погоду на дату руфа", createdAt: now - 2 * 86400e3, status: "no" }
-    ];
-    logs = [
-      { id: "l1", text: "Ответил на отзыв от «Vicas»", at: now - 86400e3 },
-      { id: "l2", text: "Удалил здание «Старый элеватор» (в корзине 7 дней)", at: now - 2 * 86400e3 }
-    ];
-    devices = [
-      { id: "d1", key: "demo1", name: "Vicas", info: "приложение, Android", version: "1.0.9", firstSeen: now - 5 * 86400e3, lastSeen: now - 3600e3 },
-      { id: "d2", key: "demo2", name: "Матвей", info: "браузер, Android", version: "1.0.9", firstSeen: now - 2 * 86400e3, lastSeen: now - 7200e3 }
-    ];
-    showApp();
-    renderAll();
-    toast("Демо-режим: изменения не сохраняются");
-  }
-
-  // ---------- переключение разделов ----------
-  document.querySelectorAll(".tab").forEach(tabBtn => tabBtn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t === tabBtn));
-    ["fb", "b", "r", "dev", "log", "trash", "backup"].forEach(v => $("v-" + v).classList.toggle("hidden", v !== tabBtn.dataset.view));
-    view = tabBtn.dataset.view;
-    renderView(view);
-  }));
-
-  // ---------- действия ----------
-  document.addEventListener("click", async (e) => {
-    if (e.target.id === "loginBtn") return doLogin();
-    if (e.target.id === "logoutBtn") {
-      if (demo) return toast("В демо-режиме выход недоступен");
-      return auth.signOut();
-    }
-    const ff = e.target.closest("[data-ffilter]");
-    if (ff) { fbFilter = ff.dataset.ffilter; renderFeedback(); return; }
-
-    const el = e.target.closest("[data-act]");
-    if (!el) return;
-    const act = el.dataset.act, id = el.dataset.id;
-    try {
-      if (act === "dev-del") {
-        if (!armDelete(el)) return;
-        const idsToDel = el.dataset.ids.split(",").filter(Boolean);
-        if (demo) {
-          devices = devices.filter(x => !idsToDel.includes(x.id));
-          renderAll();
-        } else {
-          for (const did of idsToDel) await fdb.collection("devices").doc(did).delete();
-        }
-        toast("Удалено");
-        return;
-      }
-      if (act === "fb-reply") {
-        const ta = document.querySelector('textarea[data-fid="' + id + '"]');
-        const t = ta ? ta.value.trim() : "";
-        if (!t) return toast("Напиши ответ");
-        const f = feedback.find(x => x.id === id);
-        await dbUpd("feedback", id, { reply: t, replyAt: Date.now() });
-        await log("Ответил на отзыв от «" + ((f && f.author) || "Аноним") + "»");
-        toast("Ответ сохранён");
-        return;
-      }
-      if (act === "fb-status") {
-        const f = feedback.find(x => x.id === id);
-        const st = el.dataset.st;
-        await dbUpd("feedback", id, { status: st });
-        await log("Отзыв от «" + ((f && f.author) || "Аноним") + "»: статус → " + STATUSES[st]);
-        return;
-      }
-      if (act === "soft-fb") {
-        if (!armDelete(el)) return;
-        const f = feedback.find(x => x.id === id);
-        await softDel("feedback", id, "отзыв от «" + ((f && f.author) || "Аноним") + "»");
-        return;
-      }
-      if (act === "soft-r") {
-        if (!armDelete(el)) return;
-        const r = roofs.find(x => x.id === id);
-        await softDel("roofs", id, "руф «" + titleOf(bOf(r && r.buildingId)) + "»");
-        return;
-      }
-      if (act === "soft-b") {
-        if (!armDelete(el)) return;
-        await softDel("buildings", id, "здание «" + titleOf(bOf(id)) + "» и его руфы");
-        return;
-      }
-      if (act === "restore") {
-        await restore(el.dataset.col, id, el.dataset.label);
-        toast("Восстановлено");
-        return;
-      }
-      if (act === "hard") {
-        if (!armDelete(el)) return;
-        await hardDel(el.dataset.col, id, el.dataset.label);
-        return;
-      }
-      if (act === "backup") {
-        const data = { exportedAt: new Date().toISOString(), buildings, roofs, feedback, log: logs };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const d = new Date();
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "rufers-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        await log("Скачал резервную копию");
-        return;
-      }
-    } catch (err) {
-      toast("Не удалось: " + (err.code || err.message));
-    }
-  });
-
-  $("pass").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
-
-  // ---------- старт ----------
-  function init() {
-    if (SUPABASE_URL === "PASTE_HERE") { startDemo(); return; }
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    fdb = makeSupabaseDb(client);
-    auth = {
-      signInWithEmailAndPassword: async (email, pass) => {
-        const r = await client.auth.signInWithPassword({ email, password: pass });
-        if (r.error) throw r.error;
-        return r;
-      },
-      signOut: () => client.auth.signOut(),
-      onAuthStateChanged: (cb) => {
-        client.auth.getSession().then(r => cb(r.data.session ? r.data.session.user : null));
-        client.auth.onAuthStateChange((_e, sess) => cb(sess ? sess.user : null));
-      }
-    };
-    auth.onAuthStateChanged((user) => {
-      if (user && user.id === ADMIN_UID) { showApp(); startListeners(); }
-      else if (user) { auth.signOut(); showLogin("Этот аккаунт не администратор"); }
-      else showLogin("");
-    });
-  }
   init();
 })();
 </script>
