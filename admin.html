@@ -358,7 +358,9 @@
     $("c-b").textContent = active(buildings).length || "";
     $("c-r").textContent = active(roofs).length || "";
     $("c-chat").textContent = messages.length || "";
-    $("c-dev").textContent = devices.length || "";
+    // считаем людей (карточки), а не записи: у одного человека может быть несколько записей
+    const devKeys = new Set(devices.map(d => { const n = (d.name || "").trim(); return n && n !== "Аноним" ? "n:" + n.toLowerCase() : "k:" + (d.key || d.id); }));
+    $("c-dev").textContent = devKeys.size || "";
     $("c-trash").textContent = trashed().length || "";
   }
 
